@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventario</title>
+</head>
+<body>
+
+    <h1>Lista de Productos</h1>
+
+    <h2>Agregar Producto</h2>
+
+    <input type="text" id="nombre" placeholder="Nombre del producto">
+    <input type="number" id="precio" placeholder="Precio">
+    <button onclick="agregarProducto()">Agregar</button>
+
+    <hr>
+
+    <ul id="lista"></ul>
+
+    <script>
+        function cargarProductos() {
+            fetch('/api/productos')
+                .then(response => response.json())
+                .then(data => {
+                    const lista = document.getElementById('lista');
+                    lista.innerHTML = "";
+
+                    data.forEach(producto => {
+                        const item = document.createElement('li');
+                        item.innerText = producto.Nombre + " - $" + producto.Precio;
+                        lista.appendChild(item);
+                    });
+                })
+                .catch(error => {
+                    console.log("Error al cargar productos:", error);
+                });
+        }
+
+        cargarProductos();
+
+        function agregarProducto() {
+            const nombre = document.getElementById('nombre').value;
+            const precio = document.getElementById('precio').value;
+
+            if (!nombre || !precio) {
+                alert("Por favor completa todos los campos");
+                return;
+            }
+
+            fetch('/api/productos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ nombre, precio })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.mensaje);
+                cargarProductos();
+
+                document.getElementById('nombre').value = "";
+                document.getElementById('precio').value = "";
+            })
+            .catch(error => {
+                console.log("Error al agregar producto:", error);
+            });
+        }
+    </script>
+
+</body>
+</html>
